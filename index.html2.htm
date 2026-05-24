@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Together - بسملة</title>
+  <meta name="description" content="ابدئي رحلتك في عالم البرمجة مع أفضل المصادر التعليمية العربية والعالمية">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+      background: #090d16;
+      color: white;
+    }
+
+    /* ========== Splash ========== */
+    .page-splash {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #090d16; z-index: 100;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+    .page-splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .page-splash h1 {
+      font-size: clamp(48px, 10vw, 90px); font-weight: 800; letter-spacing: -2px;
+      background: linear-gradient(to right, #ff007f, #7928ca, #00dfd8, #ff007f);
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shine 4s linear infinite;
+      filter: drop-shadow(0px 4px 20px rgba(121, 40, 202, 0.3));
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    .dots { display: flex; gap: 8px; margin-top: 20px; }
+    .dot { width: 12px; height: 12px; background: white; border-radius: 50%; animation: blink 1s infinite; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+    /* ========== Welcome ========== */
+    .page-welcome {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0a1a2f 0%, #1e3c72 100%);
+      opacity: 0; visibility: hidden;
+      transition: opacity 1s ease, visibility 1s ease;
+      padding: 40px 20px; text-align: center;
+    }
+    .page-welcome.active { opacity: 1; visibility: visible; }
+    .page-welcome h1 {
+      font-size: clamp(32px, 6vw, 50px);
+      font-family: "Cairo", "Amiri", serif;
+      text-shadow: 0 0 25px rgba(255,255,255,0.7);
+      margin-bottom: 16px;
+    }
+    .page-welcome p {
+      font-size: clamp(16px, 3vw, 20px);
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 32px; max-width: 500px; line-height: 1.6;
+    }
+    .btn-platforms {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 40px; font-size: 18px; font-weight: 700; color: white;
+      background: linear-gradient(135deg, #ec4899 0%, #7c3aed 100%);
+      border: none; border-radius: 12px; cursor: pointer;
+      box-shadow: 0 8px 32px rgba(124,58,237,0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease; text-decoration: none;
+    }
+    .btn-platforms:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 40px rgba(124,58,237,0.5); }
+
+    /* ========== Platforms ========== */
+    .page-platforms {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #0a1a2f 0%, #1e3c72 100%);
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      overflow-y: auto; padding: 24px 16px;
+    }
+    .page-platforms.active { opacity: 1; visibility: visible; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .platforms-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; font-size: 15px; color: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px; cursor: pointer; transition: all 0.3s ease;
+    }
+    .btn-back:hover { background: rgba(255,255,255,0.15); color: white; }
+    .platforms-header h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 700; }
+    .search-box { position: relative; margin-bottom: 20px; }
+    .search-box input {
+      width: 100%; padding: 14px 48px 14px 44px; font-size: 16px; color: white;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease; font-family: inherit;
+    }
+    .search-box input::placeholder { color: rgba(255,255,255,0.4); }
+    .search-box input:focus { border-color: #ec4899; box-shadow: 0 0 0 3px rgba(236,72,153,0.2); }
+    .search-box .icon-search { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.5); font-size: 16px; }
+    .search-box .icon-clear { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.5); font-size: 16px; cursor: pointer; display: none; padding: 4px; }
+    .search-box .icon-clear:hover { color: white; }
+    .search-box .icon-clear.visible { display: block; }
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .category-chip {
+      padding: 8px 16px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.7);
+      background: transparent; border: 1px solid rgba(255,255,255,0.2); border-radius: 20px;
+      cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .category-chip:hover { border-color: rgba(255,255,255,0.4); color: white; }
+    .category-chip.active { background: linear-gradient(135deg, #ec4899 0%, #7c3aed 100%); border-color: transparent; color: white; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .resource-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 20px; transition: all 0.3s ease; backdrop-filter: blur(10px);
+    }
+    .resource-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+    .card-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .card-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(135deg, rgba(236,72,153,0.2) 0%, rgba(124,58,237,0.2) 100%); color: #f9a8d4; font-size: 18px; flex-shrink: 0; }
+    .card-info { flex: 1; min-width: 0; }
+    .card-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; }
+    .card-info p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+    .card-category { display: inline-block; padding: 4px 10px; font-size: 12px; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; margin-bottom: 10px; }
+    .card-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #67e8f9; text-decoration: none; transition: color 0.3s ease; }
+    .card-link:hover { color: #a5f3fc; }
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; color: rgba(255,255,255,0.5); text-align: center; }
+    .empty-state i { font-size: 48px; margin-bottom: 16px; }
+    .empty-state p { font-size: 18px; }
+
+    /* ========== Arabic Platforms Section ========== */
+    .arabic-section { margin-top: 48px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .arabic-section-title { font-size: clamp(20px, 3vw, 28px); font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+    .arabic-section-title .title-badge { display: inline-block; padding: 4px 12px; font-size: 12px; font-weight: 600; background: linear-gradient(135deg, #ec4899, #7c3aed); border-radius: 20px; letter-spacing: 0.5px; }
+    .arabic-section-subtitle { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 24px; }
+    .arabic-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .arabic-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; overflow: hidden; transition: all 0.35s ease; backdrop-filter: blur(12px);
+    }
+    .arabic-card:hover { transform: translateY(-6px); border-color: rgba(236,72,153,0.4); box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(236,72,153,0.15); }
+    .arabic-card-img { width: 100%; height: 180px; object-fit: cover; object-position: top; display: block; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .arabic-card-body { padding: 18px; }
+    .arabic-card-name { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: white; }
+    .arabic-card-desc { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; margin-bottom: 14px; }
+    .arabic-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .arabic-tag { padding: 3px 10px; font-size: 11px; background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.3); border-radius: 20px; color: #c4b5fd; }
+    .arabic-card-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #f9a8d4; text-decoration: none; transition: color 0.2s; }
+    .arabic-card-link:hover { color: #fbcfe8; }
+
+    /* Scrollbar */
+    .page-platforms::-webkit-scrollbar { width: 8px; }
+    .page-platforms::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+    .page-platforms::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+    .page-platforms::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+    @media (max-width: 640px) {
+      .cards-grid, .arabic-cards { grid-template-columns: 1fr; }
+      .platforms-header { flex-direction: column; align-items: stretch; }
+      .platforms-header h1 { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== Splash ========== -->
+  <div class="page-splash" id="pageSplash">
+    <h1>Code Together</h1>
+    <div class="dots">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- ========== Welcome ========== -->
+  <div class="page-welcome" id="pageWelcome">
+    <h1>أهلاً بكم أنا بسملة</h1>
+    <p>ابدئي رحلتك في عالم البرمجة مع أفضل المصادر التعليمية</p>
+    <button class="btn-platforms" id="btnPlatforms">
+      <span>🎓</span>
+      المنصات التعليمية
+    </button>
+  </div>
+
+  <!-- ========== Platforms ========== -->
+  <div class="page-platforms" id="pagePlatforms">
+    <div class="container">
+      <div class="platforms-header">
+        <button class="btn-back" id="btnBack">
+          <span>←</span>
+          رجوع
+        </button>
+        <h1>المنصات التعليمية</h1>
+      </div>
+
+      <div class="search-box">
+        <span class="icon-search">🔍</span>
+        <input type="text" id="searchInput" placeholder="ابحث في المصادر...">
+        <span class="icon-clear" id="clearSearch">✕</span>
+      </div>
+
+      <div class="categories" id="categories"></div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+
+      <!-- Arabic Platforms Section -->
+      <div class="arabic-section">
+        <div class="arabic-section-title">
+          <span>⭐</span>
+          منصات عربية مميزة
+          <span class="title-badge">موصى بها</span>
+        </div>
+        <div class="arabic-section-subtitle">منصات بالعربية تساعدك تتعلم البرمجة من الصفر وتحترف</div>
+        <div class="arabic-cards" id="arabicCards"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== البيانات ==========
+    const resources = [
+      { id: "1", title: "CS50 – Computer Science Introduction", url: "https://cs50.harvard.edu/x/", category: "أساسيات", description: "مقدمة في علوم الحاسب من جامعة هارفارد", icon: "🎓" },
+      { id: "2", title: "CS50 Python – Harvard", url: "https://cs50.harvard.edu/python/", category: "بايثون", description: "دورة بايثون المتقدمة من هارفارد", icon: "💻" },
+      { id: "3", title: "CS50 Python Full Course (YouTube)", url: "https://www.youtube.com/watch?v=nLRL_NcnK-4", category: "بايثون", description: "الدورة الكاملة على يوتيوب", icon: "📖" },
+      { id: "4", title: "freeCodeCamp", url: "https://www.freecodecamp.org/", category: "أساسيات", description: "منصة تعليمية مجانية شاملة", icon: "💻" },
+      { id: "5", title: "SoloLearn", url: "https://www.sololearn.com/", category: "أساسيات", description: "تعلم البرمجة من الهاتف", icon: "📱" },
+      { id: "6", title: "Programming Advices (YouTube)", url: "https://www.youtube.com/@ProgrammingAdvices", category: "أساسيات", description: "نصائح برمجية بالعربية", icon: "✨" },
+      { id: "7", title: "Elzero Web School", url: "https://elzero.org/", category: "ويب", description: "أكبر منصة عربية لتعلم الويب", icon: "🌐" },
+      { id: "8", title: "Git & GitHub Documentation", url: "https://docs.github.com/en/get-started/quickstart", category: "أساسيات", description: "دليل البدء السريع مع GitHub", icon: "💻" },
+      { id: "9", title: "React Official Docs", url: "https://react.dev/", category: "ويب", description: "التوثيق الرسمي لـ React", icon: "🌐" },
+      { id: "10", title: "SQL Tutorial – W3Schools", url: "https://www.w3schools.com/sql/", category: "قواعد البيانات", description: "تعلم SQL خطوة بخطوة", icon: "🗄️" },
+      { id: "11", title: "Django Official Docs", url: "https://docs.djangoproject.com/en/stable/", category: "أطر العمل", description: "توثيق إطار العمل Django", icon: "📚" },
+      { id: "12", title: "Node.js Official Docs", url: "https://nodejs.org/en/docs/", category: "ويب", description: "توثيق Node.js الرسمي", icon: "💻" },
+      { id: "13", title: "Angular", url: "https://angular.dev/", category: "أطر العمل", description: "إطار العمل Angular من Google", icon: "📚" },
+      { id: "14", title: "Vue.js", url: "https://vuejs.org/", category: "أطر العمل", description: "إطار العمل Vue.js التقدمي", icon: "📚" },
+      { id: "15", title: "AWS Cloud Basics", url: "https://aws.amazon.com/training/learn-about/cloud/", category: "سحابة", description: "أساسيات الحوسبة السحابية", icon: "☁️" },
+      { id: "16", title: "Cybersecurity Basics – Coursera", url: "https://www.coursera.org/learn/cybersecurity-basics", category: "أمن", description: "مبادئ الأمن السيبراني", icon: "🛡️" },
+      { id: "17", title: "Machine Learning – Andrew Ng", url: "https://www.coursera.org/learn/machine-learning", category: "تعلم الآلة", description: "أشهر دورة تعلم آلة في العالم", icon: "🧠" },
+    ];
+
+    const arabicPlatforms = [
+      { id: "a1", name: "منصة إدراك", url: "https://www.edraak.org/", description: "تقدم دورات ممتازة ومجانية باللغة العربية لتعلم البرمجة من الصفر واحتراف علوم الحاسوب — يوجد بها شهادة إتمام بعد انتهاء الدورة بنجاح.", tags: ["مجاني", "شهادة", "عربي"], image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #059669, #14b8a6)" },
+      { id: "a2", name: "منصة معارف", url: "https://www.maarefa.gov.sa/", description: "لا تقتصر على تقديم الدورات فقط — تساعدك أيضاً في تعزيز سيرتك الذاتية. تعلم بمرونة من أي مكان وفي أي وقت مع كورسات معتمدة.", tags: ["سيرة ذاتية", "كورسات معتمدة", "عربي"], image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #7c3aed, #a855f7)" },
+      { id: "a3", name: "منصة سطر", url: "https://satr.codes/", description: "محتوى مجاني بالكامل مع مشاريع عملية — يوجد بها دورات لجميع المستويات من المبتدئ للمتقدم. تعلم تقنيات المستقبل في أي وقت ومن أي مكان.", tags: ["مجاني 100%", "مشاريع عملية", "جميع المستويات"], image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #0ea5e9, #3b82f6)" },
+      { id: "a4", name: "منصة رواق", url: "https://www.rwaq.org/", description: "منصة تعليمية عربية رائدة تقدم دورات أكاديمية ومهنية في البرمجة وتطوير الويب — محتوى عربي أصيل يناسب جميع المستويات.", tags: ["دورات أكاديمية", "عربي أصيل", "مجاني"], image: "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #d97706, #f97316)" },
+      { id: "a5", name: "أكاديمية حسونة", url: "https://www.hassouna-academy.com/", description: "أكبر أكاديمية عربية لتعلم البرمجة بالعربية — دورات شاملة في بايثون، PHP، Laravel، Flutter وغيرها مع مشاريع عملية حقيقية.", tags: ["شاملة", "مشاريع عملية", "عربي"], image: "https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #e11d48, #ec4899)" },
+      { id: "a6", name: "منصة نفهم", url: "https://www.nafham.com/", description: "منصة تعليمية مصرية تقدم محتوى تعليمي مبسط وممتع — دورات في البرمجة والتكنولوجيا بطريقة تفاعلية تناسب المبتدئين.", tags: ["مبسط", "تفاعلي", "مصري"], image: "https://images.unsplash.com/photo-1513258496099-48168024aec0?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #65a30d, #22c55e)" },
+      { id: "a7", name: "أكاديمية طويق", url: "https://tuwaiq.edu.sa/", description: "أكاديمية سعودية رائدة في تعليم البرمجة والتقنية — برامج مكثفة ومعسكرات تدريبية لإعداد مطورين محترفين لسوق العمل.", tags: ["معسكرات", "سعودي", "احترافي"], image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #4338ca, #3b82f6)" },
+      { id: "a8", name: "منصة يوديمي (عربي)", url: "https://www.udemy.com/topic/arabic/", description: "قسم الدورات العربية على يوديمي — آلاف الدورات في البرمجة والتصميم والتسويق باللغة العربية من مدرسين محترفين.", tags: ["آلاف الدورات", "مدفوع/مجاني", "متنوع"], image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&h=340&fit=crop&q=80", gradient: "linear-gradient(135deg, #c026d3, #a855f7)" },
+    ];
+
+    const categories = ["الكل", "أساسيات", "بايثون", "ويب", "قواعد البيانات", "أطر العمل", "سحابة", "أمن", "تعلم الآلة"];
+
+    // ========== العناصر ==========
+    const pageSplash = document.getElementById('pageSplash');
+    const pageWelcome = document.getElementById('pageWelcome');
+    const pagePlatforms = document.getElementById('pagePlatforms');
+    const btnPlatforms = document.getElementById('btnPlatforms');
+    const btnBack = document.getElementById('btnBack');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+    const categoriesContainer = document.getElementById('categories');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const arabicCards = document.getElementById('arabicCards');
+
+    let activeCategory = "الكل";
+    let searchQuery = "";
+
+    // ========== الانتقال بين الصفحات ==========
+    setTimeout(() => {
+      pageSplash.classList.add('hidden');
+      setTimeout(() => { pageWelcome.classList.add('active'); }, 200);
+    }, 3500);
+
+    btnPlatforms.addEventListener('click', () => {
+      pageWelcome.classList.remove('active');
+      setTimeout(() => { pagePlatforms.classList.add('active'); }, 200);
+    });
+
+    btnBack.addEventListener('click', () => {
+      pagePlatforms.classList.remove('active');
+      setTimeout(() => { pageWelcome.classList.add('active'); }, 200);
+    });
+
+    // ========== الفلاتر ==========
+    function renderCategories() {
+      categoriesContainer.innerHTML = categories.map(cat => `
+        <button class="category-chip ${cat === activeCategory ? 'active' : ''}" data-category="${cat}">
+          ${cat === "الكل" ? '🔍' : ''}
+          ${cat}
+        </button>
+      `).join('');
+
+      categoriesContainer.querySelectorAll('.category-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          activeCategory = chip.dataset.category;
+          renderCategories();
+          renderCards();
+        });
+      });
+    }
+
+    // ========== البطاقات ==========
+    function renderCards() {
+      const filtered = resources.filter(r => {
+        const matchesCategory = activeCategory === "الكل" || r.category === activeCategory;
+        const matchesQuery = r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                             r.description.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCategory && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        cardsGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div style="font-size:48px;margin-bottom:16px;">🔍</div>
+            <p>لا توجد نتائج مطابقة</p>
+          </div>
+        `;
+        return;
+      }
+
+      cardsGrid.innerHTML = filtered.map(r => `
+        <div class="resource-card">
+          <div class="card-header">
+            <div class="card-icon">${r.icon}</div>
+            <div class="card-info">
+              <h3>${r.title}</h3>
+              <p>${r.description}</p>
+            </div>
+          </div>
+          <span class="card-category">${r.category}</span>
+          <br>
+          <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="card-link">
+            🔗 زيارة المنصة
+          </a>
+        </div>
+      `).join('');
+    }
+
+    // ========== المنصات العربية ==========
+    function renderArabicCards() {
+      arabicCards.innerHTML = arabicPlatforms.map(p => `
+        <div class="arabic-card">
+          <img class="arabic-card-img" src="${p.image}" alt="${p.name}" 
+            onerror="this.style.background='${p.gradient}';this.style.height='180px';this.style.display='none';this.parentElement.style.background='${p.gradient}';"
+          >
+          <div class="arabic-card-body">
+            <div class="arabic-card-name">${p.name}</div>
+            <div class="arabic-card-desc">${p.description}</div>
+            <div class="arabic-card-tags">
+              ${p.tags.map(tag => `<span class="arabic-tag">${tag}</span>`).join('')}
+            </div>
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="arabic-card-link">
+              🔗 زيارة ${p.name.replace('منصة ', '')}
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== البحث ==========
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearch.classList.toggle('visible', searchQuery.length > 0);
+      renderCards();
+    });
+
+    clearSearch.addEventListener('click', () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearch.classList.remove('visible');
+      renderCards();
+    });
+
+    // ========== التشغيل الأولي ==========
+    renderCategories();
+    renderCards();
+    renderArabicCards();
+  </script>
+</body>
+</html>
